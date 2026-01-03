@@ -1,0 +1,75 @@
+wandb_project: tactile_module
+wandb_experiment: smoke_test_8_layers 
+run_name: smoke_test_8_layers
+use_wandb: true
+wandb_mode: online          # set to 'online' when network access is available
+
+batch_size: 16
+epochs: 50
+lr: 1e-4
+weight_decay: 1e-2
+grad_clip_norm: 1.0
+num_workers: 0
+checkpoint_path: checkpoints/delta_gripper.pt
+
+dataset_type: robomimic
+use_dummy_data: false
+dummy_train_size: 512
+dummy_val_size: 128
+dummy_image_size: 224
+dummy_tactile_length: 50
+dummy_seed: 0
+
+model:
+  image_encoder_type: dino_v3
+  dinov3_model_name: facebook/dinov3-vits16-pretrain-lvd1689m
+  dinov3_freeze_backbone: true
+  dinov3_drop_cls_token: true
+  dinov3_normalize_inputs: true
+  tactile_channels: 6
+  tactile_tokens: 3
+  perceiver_num_latents: 10
+  perceiver_num_layers: 2
+  perceiver_num_heads: 8
+  use_perceiver_resampler: true
+  action_chunk_size: 10                      # number of future action steps to predict
+  d_model: 256
+  nhead: 8
+  num_layers: 8
+  dim_feedforward: 512
+  dropout: 0.1
+  use_masking: true
+  image_mask_ratio: 0.5
+  tactile_mask_ratio: 0.3
+
+robomimic:
+  train_path: /home/pi0/multi-modal/data/robomimic/redbull_delta_gripper_filtered_2025_11_21_delta.hdf5
+  val_path: /home/pi0/multi-modal/data/robomimic/redbull_delta_gripper_filtered_2025_11_21_delta.hdf5
+  image_key: obs/wrist_image_left_rgb        # left wrist camera vision stream
+  image_key_right: obs/wrist_image_right_rgb  # right wrist camera vision stream
+  tactile_key: obs/tactile_values            # tactile stream (time, channels) for the tactile encoder
+  gripper_key: obs/delta_gripper_position    # pre-computed deltas (already filtered with epsilon=0.005)
+  action_chunk_size: 10                      # number of future steps to predict
+  image_size: 224                            # resize frames to a consistent resolution
+  tactile_length: 50                         # final tactile sequence length after pad/truncate
+  tactile_window: 50                         # history window pulled from the raw dataset
+  tactile_pad_value: 0.0                     # pad value when history is shorter than tactile_length
+  tactile_channels: 6                        # expected tactile channel count for input validation
+  normalize_images: true                     # scale uint8 images to [0,1] floats
+  idle_epsilon: 0.0                          # already filtered offline, no need for runtime filtering
+  
+  # Gripper delta normalization configuration
+  normalize_gripper: true  # Enable normalization
+  gripper_normalization:
+    type: zscore  # Options: "zscore", "minmax", or "symmetric"
+    
+    # For z-score normalization (recommended):
+    mean: 0.015420342396412576
+    std: 0.02142051162104263
+    
+    # For min-max normalization (alternative):
+    # min: -0.03964751958847046
+    # max: 0.09691628813743591
+    
+    # For symmetric normalization (alternative):
+    # abs_max: 0.09691628813743591

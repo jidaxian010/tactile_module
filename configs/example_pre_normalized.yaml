@@ -1,0 +1,56 @@
+wandb_project: tactile_module
+wandb_experiment: pre_normalized_gripper_delta
+run_name: pre_normalized_gripper_delta
+use_wandb: true
+wandb_mode: online
+
+batch_size: 16
+epochs: 50
+lr: 1e-4
+weight_decay: 1e-2
+grad_clip_norm: 1.0
+num_workers: 0
+checkpoint_path: checkpoints/delta_gripper_pre_normalized.pt
+
+dataset_type: robomimic
+use_dummy_data: false
+
+model:
+  image_encoder_type: dino_v3
+  dinov3_model_name: facebook/dinov3-vits16-pretrain-lvd1689m
+  dinov3_freeze_backbone: true
+  dinov3_drop_cls_token: true
+  dinov3_normalize_inputs: true
+  tactile_channels: 6
+  tactile_tokens: 3
+  perceiver_num_latents: 10
+  perceiver_num_layers: 2
+  perceiver_num_heads: 8
+  use_perceiver_resampler: true
+  action_chunk_size: 10
+  d_model: 256
+  nhead: 8
+  num_layers: 8
+  dim_feedforward: 512
+  dropout: 0.1
+  use_masking: true
+  image_mask_ratio: 0.5
+  tactile_mask_ratio: 0.3
+
+robomimic:
+  train_path: /home/pi0/multi-modal/data/robomimic/two_image_redbull_delta_gripper_filtered_2025_11_21_delta_normalized.hdf5
+  val_path: /home/pi0/multi-modal/data/robomimic/two_image_redbull_delta_gripper_filtered_2025_11_21_delta_normalized.hdf5
+  image_key: obs/wrist_image_left_rgb
+  image_key_right: obs/wrist_image_right_rgb
+  tactile_key: obs/tactile_values
+  gripper_key: obs/delta_gripper_position
+  action_chunk_size: 10
+  image_size: 224
+  tactile_length: 50
+  tactile_window: 50
+  tactile_pad_value: 0.0
+  tactile_channels: 6
+  normalize_images: true
+  
+  # Gripper delta normalization is DISABLED because data is already normalized
+  normalize_gripper: false  # Data is already normalized in the dataset

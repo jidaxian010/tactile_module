@@ -1,0 +1,81 @@
+wandb_project: tactile_module
+wandb_experiment: normalized_paper_cup_500_40_new_config
+run_name: normalized_paper_cup_500_40_new_config
+use_wandb: true
+wandb_mode: online
+
+batch_size: 16
+epochs: 500
+lr: 1e-4
+weight_decay: 1e-2
+grad_clip_norm: 1.0
+num_workers: 0
+checkpoint_path: checkpoints/new_config_1224_paper_cup_two_img_delta_gripper_normalized.pt
+
+# Early stopping configuration
+early_stop_patience: 50  # Stop if no improvement for 50 epochs
+early_stop_metric: val_rmse  # Options: val_rmse, val_loss, val_r2
+early_stop_mode: min  # "min" for loss/rmse, "max" for r2
+early_stop_min_delta: 0.001  # Minimum change to qualify as improvement
+
+# Learning rate warmup
+warmup_epochs: 10  # Number of epochs for linear warmup
+
+dataset_type: robomimic
+use_dummy_data: false
+
+model:
+  image_encoder_type: dino_v3
+  dinov3_model_name: facebook/dinov3-vits16-pretrain-lvd1689m
+  dinov3_freeze_backbone: true
+  dinov3_drop_cls_token: true
+  dinov3_normalize_inputs: true
+  tactile_channels: 6
+  tactile_tokens: 3
+  perceiver_num_latents: 10
+  perceiver_num_layers: 2
+  perceiver_num_heads: 8
+  use_perceiver_resampler: true
+  action_chunk_size: 10
+  d_model: 256
+  nhead: 8
+  num_layers: 8
+  dim_feedforward: 512
+  dropout: 0.15  # Increased from 0.1 for better regularization
+  use_masking: true
+  image_mask_ratio: 0.5
+  tactile_mask_ratio: 0.3
+
+robomimic:
+  train_path: /home/pi0/multi-modal/data/robomimic/1224papercup_delta_gripper_filtered_2025_12_24_delta.hdf5
+  val_path: /home/pi0/multi-modal/data/robomimic/1224papercup_delta_gripper_filtered_2025_12_24_delta.hdf5
+  image_key: obs/wrist_image_left_rgb
+  image_key_right: obs/wrist_image_right_rgb
+  tactile_key: obs/tactile_values
+  gripper_key: obs/delta_gripper_position
+  action_chunk_size: 10
+  image_size: 224
+  tactile_length: 50
+  tactile_window: 50
+  tactile_pad_value: 0.0
+  tactile_channels: 6
+  normalize_images: true
+  
+  # Gripper delta normalization configuration
+  normalize_gripper: true  # Enable normalization
+  gripper_normalization:
+    type: zscore  # Options: "zscore", "minmax", or "symmetric"
+    
+    # Load normalization stats from JSON file (recommended)
+    stats_file: new_config_paper_cup_gripper_norm_stats.json
+    
+    # Alternatively, you can hardcode values directly:
+    # mean: 0.015420342396412576
+    # std: 0.02142051162104263
+    
+    # For min-max normalization (alternative):
+    # min: -0.03964751958847046
+    # max: 0.09691628813743591
+    
+    # For symmetric normalization (alternative):
+    # abs_max: 0.09691628813743591

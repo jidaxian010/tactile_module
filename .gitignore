@@ -1,0 +1,59 @@
+# --------------------
+# Python
+# --------------------
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# --------------------
+# Virtual environments
+# --------------------
+env/
+venv/
+.venv/
+.env
+
+# --------------------
+# OS / editor junk
+# --------------------
+.DS_Store
+*.swp
+*.swo
+
+# --------------------
+# Temporary / runtime
+# --------------------
+.tmp/
+
+# --------------------
+# Weights & checkpoints
+# --------------------
+checkpoints/
+*.pt
+*.pth
+
+# --------------------
+# Weights & Biases
+# --------------------
+wandb/
+
+# --------------------
+# Datasets (local only)
+# --------------------
+data/raw-data/
+data/dataset/
+*.hdf5
+
+# --------------------
+# HuggingFace cache (if ever created)
+# --------------------
+.hf_cache/
+.cache/
+
+# --------------------
+# Logs
+# --------------------
+*.log
+logs/
+outputs/
